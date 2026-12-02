@@ -1,6 +1,8 @@
 import os
+import time
+import sys
 from dotenv import load_dotenv
-from groq import Groq
+from groq import Groq, RateLimitError, APIError, AuthenticationError, APIConnectionError
 
 # добавляем переменные из .env в окружение
 load_dotenv()
@@ -26,19 +28,55 @@ conversation_history = [
 
 while user_message != "exit":
 
+    attempt_counter = 0
+
     conversation_history.append({"role": "user", "content": user_message})
 
-    # отправка запроса
-    response = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
-        messages=conversation_history
-    )
+    while True:
 
-    # извлечение текста из ответа
-    answer_text = response.choices[0].message.content
-    print("Assistant:", answer_text)
+        if attempt_counter == 3:
+            print("Превышено количество попыток")
+            sys.exit()
 
-    conversation_history.append({"role": "assistant", "content": answer_text})
+        try:
+            # отправка запроса
+            response = client.chat.completions.create(
+                model="openai/gpt-oss-120b",
+                messages=conversation_history
+            )
 
-    user_message = input("user: ")
+            # извлечение текста из ответа
+            answer_text = response.choices[0].message.content
 
+
+            print("Assistant:", answer_text)
+
+            conversation_history.append({"role": "assistant", "content": answer_text})
+
+            user_message = input("user: ")
+
+            break
+
+        except AuthenticationError:
+            print("Ошибка 401: Неверный API-ключ! Проверьте файл .env")
+            sys.exit()
+
+        except RateLimitError:
+            print("Ошибка 429: Превышен лимит запросов. Подождите минуту")
+            time.sleep(60)
+            attempt_counter += 1
+            continue
+
+        except APIConnectionError:
+            print("Проблема при установлении соединения. Повторите попытку")
+            time.sleep(5)
+            attempt_counter += 1
+            continue
+
+        except APIError as e:
+            print(f"Ошибка API Groq: {e}")
+            sys.exit()
+
+        except Exception as e:
+            print(f"Непредвиденная ошибка: {e}")
+            sys.exit()
