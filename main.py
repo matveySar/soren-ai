@@ -19,6 +19,7 @@ client = Groq(
     api_key=api_key
 )
 
+# запрос значения temperature
 while True:
     try:
         temperature = float(input("Введите значение temperature от 0 до 2.0:\n"))
@@ -38,8 +39,22 @@ while True:
         print("Введите, пожалуйста, число")
         continue
 
+# запрос значения max_completion_tokens
+while True:
+    try:
+        max_completion_tokens = int(input("Введите значение для max_completion_tokens не менее 10:\n"))
 
+        if max_completion_tokens < 10:
+            print("Вы ввели слишком маленькое число. Попробуйте снова.")
+        else:
+            break
+    except ValueError:
+        print("Введите, пожалуйста, число")
+        continue
+
+# запрос значения system
 system_message = input("system: ")
+
 user_message = input("user: ")
 
 conversation_history = [
@@ -63,7 +78,8 @@ while user_message != "exit":
             response = client.chat.completions.create(
                 model="openai/gpt-oss-120b",
                 messages=conversation_history,
-                temperature=temperature
+                temperature=temperature,
+                max_completion_tokens=max_completion_tokens
             )
 
             # извлечение текста из ответа
