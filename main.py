@@ -1,6 +1,7 @@
 import os
 import time
 import sys
+import math
 from dotenv import load_dotenv
 from groq import Groq, RateLimitError, APIError, AuthenticationError, APIConnectionError
 
@@ -18,8 +19,27 @@ client = Groq(
     api_key=api_key
 )
 
-system_message = input("system: ")
+while True:
+    try:
+        temperature = float(input("Введите значение temperature от 0 до 2.0:\n"))
 
+        if math.isfinite(temperature):
+            if temperature > 2.0:
+                print("Вы ввели слишком большое число, попробуйте снова")
+            elif temperature < 0:
+                print("Вы ввели слишком маленькое число, попробуйте снова")
+            else:
+                print(f"temperature установлена: {temperature}")
+                break
+        else:
+            print("Вы ввели неверное значение, попробуйте снова")
+
+    except ValueError:
+        print("Введите, пожалуйста, число")
+        continue
+
+
+system_message = input("system: ")
 user_message = input("user: ")
 
 conversation_history = [
@@ -42,7 +62,8 @@ while user_message != "exit":
             # отправка запроса
             response = client.chat.completions.create(
                 model="openai/gpt-oss-120b",
-                messages=conversation_history
+                messages=conversation_history,
+                temperature=temperature
             )
 
             # извлечение текста из ответа
