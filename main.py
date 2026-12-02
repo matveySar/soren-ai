@@ -52,6 +52,17 @@ while True:
         print("Введите, пожалуйста, число")
         continue
 
+# разрешение на показ токенов
+while True:
+
+    answer_tokens = input("Показывать ли вам promt, completion и total tokens? (y/n)").lower()
+
+    if answer_tokens == "y" or answer_tokens == "n":
+        break
+    else:
+        print("Введите, пожалуйста, y/n")
+
+
 # запрос значения system
 system_message = input("system: ")
 
@@ -82,11 +93,16 @@ while user_message != "exit":
                 max_completion_tokens=max_completion_tokens
             )
 
+            if answer_tokens == "y":
+                usage = response.usage
+                print("\nPrompt tokens:", usage.prompt_tokens)
+                print("Completion tokens:",usage.completion_tokens)
+                print("Total tokens:", usage.total_tokens)
+
             # извлечение текста из ответа
             answer_text = response.choices[0].message.content
 
-
-            print("Assistant:", answer_text)
+            print("\nAssistant:", answer_text, "\n")
 
             conversation_history.append({"role": "assistant", "content": answer_text})
 
